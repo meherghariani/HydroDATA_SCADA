@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">Water Quality Monitor</string>
+
+    <!-- Login Screen -->
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="error_invalid_email">Please enter a valid email address</string>
+    <string name="error_password_length">Password must be at least 6 characters</string>
+    <string name="error_no_internet">No internet connection. Please check your network.</string>
+    <string name="error_user_not_found">No account found with this email.</string>
+    <string name="error_invalid_password">Invalid password.</string>
+    <string name="error_auth_failed">Authentication failed: </string>
+
+    <string name="login_welcome">Welcome back</string>
+    <string name="login_subtitle">Enter your credentials to continue</string>
+    <string name="login_header_subtitle">Sign in to monitor your water quality</string>
+
+    <!-- Dashboard Screen -->
+    <string name="dashboard_title">Water Quality Dashboard</string>
+    <string name="dashboard_subtitle">Real-time monitoring</string>
+    <string name="label_conductivity">Conductivity</string>
+    <string name="label_water_quality">Water Quality</string>
+    <string name="default_conductivity">-- µS/cm</string>
+    <string name="default_water_quality">-- %</string>
+    <string name="btn_logout">Logout</string>
+    <string name="btn_view_history">View History</string>
+    <string name="msg_no_data">No Data Available</string>
+    <string name="msg_no_internet_dashboard">No internet connection.</string>
+    <string name="msg_check_network">Please check your network connection.</string>
+    <string name="msg_firebase_error">Firebase Initialization Error: </string>
+    <string name="msg_read_failed">Failed to read data.</string>
+
+    <!-- Alert Dialog -->
+    <string name="alert_title_water_quality">Warning: Poor Water Quality</string>
+    <string name="alert_btn_ok">OK</string>
+
+    <!-- Status Labels -->
+    <string name="status_safe">Safe</string>
+    <string name="status_warning">Warning</string>
+    <string name="status_danger">Danger</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Water Quality History</string>
+    <string name="history_subtitle">Last 24 hours</string>
+    <string name="btn_back">Back to Dashboard</string>
+    <string name="history_no_data">No history data available</string>
+    <string name="history_load_failed">Failed to load history.</string>
+    <string name="chart_description">Last 24 hours</string>
+    <string name="chart_label">Water Quality (%%)</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Water Quality Alerts</string>
+    <string name="notification_channel_description">Critical alerts for poor water quality</string>
+    <string name="notification_title">Action Required: Water Quality Alert!</string>
+    <string name="notification_channel_warning_name">Water Quality Warnings</string>
+    <string name="notification_channel_warning_desc">Alerts when sensor values are approaching safety limits</string>
+    <string name="notification_channel_critical_name">Water Quality Critical Alerts</string>
+    <string name="notification_channel_critical_desc">Alerts when sensor values have exceeded safety limits</string>
+    <string name="notification_title_warning">⚠ Water Quality Warning</string>
+    <string name="notification_title_critical">🔴 CRITICAL — Water Quality Exceeded</string>
+    <!-- SCADA Dashboard -->
+    <string name="scada_ph">pH BALANCE</string>
+    <string name="scada_tds">TOTAL DISSOLVED SOLIDS</string>
+    <string name="scada_ec">CONDUCTIVITY (EC)</string>
+    
+    <string name="scada_ph_target">Target: 6.5 - 8.5</string>
+    <string name="scada_tds_target">Target: &lt; 500 ppm</string>
+    <string name="scada_ec_target">Target: &lt; 1500 µS/cm</string>
+    
+    <string name="scada_nominal">SAFE RANGE</string>
+    <string name="scada_critical">OUT OF BOUNDS</string>
+</resources>

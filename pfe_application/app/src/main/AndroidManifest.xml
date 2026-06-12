@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application
+        android:name=".MyApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Application"
+        tools:targetApi="31">
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- AUTH LAYER                                                        -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <!-- LAUNCHER: checks session status and routes accordingly -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Sign-up with company selection -->
+        <activity
+            android:name=".ui.auth.SignUpActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Password Reset -->
+        <activity
+            android:name=".ui.auth.ForgotPasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Locked pending-approval holding screen -->
+        <activity
+            android:name=".ui.auth.PendingApprovalActivity"
+            android:exported="false" />
+
+        <!-- Cascading company → site → station selection gateway -->
+        <activity
+            android:name=".ui.auth.HierarchySelectionActivity"
+            android:exported="false" />
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- CORE UI LAYER                                                     -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <!-- Real-time telemetry dashboard -->
+        <activity
+            android:name=".ui.dashboard.DashboardActivity"
+            android:exported="false" />
+
+        <!-- Historical telemetry log viewer -->
+        <activity
+            android:name=".ui.history.HistoryLogActivity"
+            android:exported="false" />
+
+        <!-- Station threshold configuration -->
+        <activity
+            android:name=".ui.settings.HardwareSettingsActivity"
+            android:exported="false" />
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- LEGACY — kept for backward compatibility                          -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".HistoryActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".RealTimeAlertService"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

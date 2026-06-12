@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ── Base dark SCADA theme ─────────────────────────────────────────────── -->
+    <style name="Base.Theme.Application" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/scada_safe</item>
+        <item name="colorPrimaryDark">@color/scada_bg_root</item>
+        <item name="colorAccent">@color/scada_safe</item>
+        <item name="android:windowBackground">@color/scada_bg_root</item>
+        <item name="android:textColorPrimary">@color/scada_text_primary</item>
+        <item name="android:textColorSecondary">@color/scada_text_secondary</item>
+
+        <!-- TextInputLayout outlined box accent color -->
+        <item name="colorControlActivated">@color/scada_safe</item>
+        <item name="colorControlHighlight">@color/scada_safe_dim</item>
+
+        <!-- MaterialButton default style -->
+        <item name="materialButtonStyle">@style/Widget.Scada.Button</item>
+
+        <!-- TextInputLayout default style -->
+        <item name="textInputStyle">@style/Widget.Scada.TextInputLayout</item>
+    </style>
+
+    <style name="Theme.Application" parent="Base.Theme.Application" />
+
+    <!-- ── Rounded MaterialButton ─────────────────────────────────────────────── -->
+    <style name="Widget.Scada.Button" parent="Widget.MaterialComponents.Button">
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/scada_safe</item>
+        <item name="android:textColor">@color/scada_bg_root</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:paddingVertical">14dp</item>
+        <item name="rippleColor">@color/scada_safe_dim</item>
+    </style>
+
+    <!-- ── Dark outlined TextInputLayout ─────────────────────────────────────── -->
+    <style name="Widget.Scada.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/scada_bg_input</item>
+        <item name="boxStrokeColor">@color/scada_stroke</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextColor">@color/scada_text_secondary</item>
+        <item name="android:textColorHint">@color/scada_text_secondary</item>
+    </style>
+
+</resources>

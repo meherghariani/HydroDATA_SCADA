@@ -1,0 +1,17 @@
+<resources>
+    <!-- Night mode: use same dark SCADA theme as the main theme -->
+    <style name="Base.Theme.Application" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/scada_safe</item>
+        <item name="colorPrimaryDark">@color/scada_bg_root</item>
+        <item name="colorAccent">@color/scada_safe</item>
+        <item name="android:windowBackground">@color/scada_bg_root</item>
+        <item name="android:textColorPrimary">@color/scada_text_primary</item>
+        <item name="android:textColorSecondary">@color/scada_text_secondary</item>
+        <item name="colorControlActivated">@color/scada_safe</item>
+        <item name="colorControlHighlight">@color/scada_safe_dim</item>
+        <item name="materialButtonStyle">@style/Widget.Scada.Button</item>
+        <item name="textInputStyle">@style/Widget.Scada.TextInputLayout</item>
+    </style>
+
+    <style name="Theme.Application" parent="Base.Theme.Application" />
+</resources>

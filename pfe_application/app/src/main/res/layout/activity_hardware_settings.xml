@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/scada_bg_dark"
+    android:fitsSystemWindows="true">
+
+    <!-- ── Top bar ─────────────────────────────────────────────────────────── -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:paddingTop="28dp"
+        android:gravity="center_vertical"
+        android:background="@color/scada_card_bg">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@android:drawable/ic_media_previous"
+            android:tint="@color/scada_text_secondary"
+            android:layout_marginEnd="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="4dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="STATION SETTINGS"
+                android:textColor="@color/scada_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.05" />
+
+            <TextView
+                android:id="@+id/tvSettingsPath"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="-- › -- › --"
+                android:textColor="@color/scada_text_secondary"
+                android:textSize="11sp"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/scada_stroke_normal" />
+
+    <!-- ── Body ────────────────────────────────────────────────────────────── -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- ── pH Thresholds ────────────────────────────────────────── -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@color/scada_bg_card"
+                app:strokeColor="@color/scada_stroke_normal"
+                app:strokeWidth="1dp">
+                
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="pH THRESHOLDS"
+                    android:textColor="@color/scada_accent_cyan"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-condensed"
+                    android:layout_marginBottom="16dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+                    <TextView
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        android:text="Min pH"
+                        android:textColor="@color/scada_text_secondary"
+                        android:textSize="14sp" />
+                    <SeekBar
+                        android:id="@+id/seekMinPh"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:progressTint="@color/scada_accent_cyan"
+                        android:thumbTint="@color/scada_accent_cyan" />
+                    <TextView
+                        android:id="@+id/tvMinPhVal"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/scada_text_primary"
+                        android:textSize="14sp"
+                        android:gravity="end" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        android:text="Max pH"
+                        android:textColor="@color/scada_text_secondary"
+                        android:textSize="14sp" />
+                    <SeekBar
+                        android:id="@+id/seekMaxPh"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:progressTint="@color/scada_accent_cyan"
+                        android:thumbTint="@color/scada_accent_cyan" />
+                    <TextView
+                        android:id="@+id/tvMaxPhVal"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/scada_text_primary"
+                        android:textSize="14sp"
+                        android:gravity="end" />
+                </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── TDS Thresholds ───────────────────────────────────────── -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@color/scada_bg_card"
+                app:strokeColor="@color/scada_stroke_normal"
+                app:strokeWidth="1dp">
+                
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TDS THRESHOLDS (ppm)"
+                    android:textColor="@color/scada_accent_yellow"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-condensed"
+                    android:layout_marginBottom="16dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+                    <TextView
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        android:text="Min TDS"
+                        android:textColor="@color/scada_text_secondary"
+                        android:textSize="14sp" />
+                    <SeekBar
+                        android:id="@+id/seekMinTds"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:progressTint="@color/scada_accent_yellow"
+                        android:thumbTint="@color/scada_accent_yellow" />
+                    <TextView
+                        android:id="@+id/tvMinTdsVal"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/scada_text_primary"
+                        android:textSize="14sp"
+                        android:gravity="end" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        android:text="Max TDS"
+                        android:textColor="@color/scada_text_secondary"
+                        android:textSize="14sp" />
+                    <SeekBar
+                        android:id="@+id/seekMaxTds"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:progressTint="@color/scada_accent_yellow"
+                        android:thumbTint="@color/scada_accent_yellow" />
+                    <TextView
+                        android:id="@+id/tvMaxTdsVal"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/scada_text_primary"
+                        android:textSize="14sp"
+                        android:gravity="end" />
+                </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── EC Thresholds ────────────────────────────────────────── -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@color/scada_bg_card"
+                app:strokeColor="@color/scada_stroke_normal"
+                app:strokeWidth="1dp">
+                
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="EC THRESHOLDS (µS/cm)"
+                    android:textColor="@color/scada_accent_purple"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-condensed"
+                    android:layout_marginBottom="16dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+                    <TextView
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        android:text="Min EC"
+                        android:textColor="@color/scada_text_secondary"
+                        android:textSize="14sp" />
+                    <SeekBar
+                        android:id="@+id/seekMinEc"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:progressTint="@color/scada_accent_purple"
+                        android:thumbTint="@color/scada_accent_purple" />
+                    <TextView
+                        android:id="@+id/tvMinEcVal"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/scada_text_primary"
+                        android:textSize="14sp"
+                        android:gravity="end" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        android:text="Max EC"
+                        android:textColor="@color/scada_text_secondary"
+                        android:textSize="14sp" />
+                    <SeekBar
+                        android:id="@+id/seekMaxEc"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:progressTint="@color/scada_accent_purple"
+                        android:thumbTint="@color/scada_accent_purple" />
+                    <TextView
+                        android:id="@+id/tvMaxEcVal"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/scada_text_primary"
+                        android:textSize="14sp"
+                        android:gravity="end" />
+                </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── Sync Configuration ───────────────────────────────────── -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@color/scada_bg_card"
+                app:strokeColor="@color/scada_stroke_normal"
+                app:strokeWidth="1dp">
+                
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SYNC CONFIGURATION"
+                    android:textColor="@color/scada_text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-condensed"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Telemetry Upload Interval"
+                    android:textColor="@color/scada_text_secondary"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="8dp" />
+
+                <Spinner
+                    android:id="@+id/spinnerSyncDelay"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_auth_input" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── Actions ──────────────────────────────────────────────── -->
+            <Button
+                android:id="@+id/btnSaveSettings"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_button_primary"
+                android:text="SAVE TO DEVICE"
+                android:textColor="@color/scada_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.1"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btnResetDefaults"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_scada_card_normal"
+                android:text="RESET TO DEFAULTS"
+                android:textColor="@color/scada_text_secondary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.1"
+                android:layout_marginBottom="24dp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ── Bottom Navigation — Settings tab is highlighted ─────────────────── -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/scada_bg_card"
+        app:itemIconTint="@color/scada_text_secondary"
+        app:itemTextColor="@color/scada_text_secondary"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu"
+        app:elevation="16dp"/>
+
+</LinearLayout>

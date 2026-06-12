@@ -1,0 +1,604 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    HYDRO-DATA SCADA Dashboard
+    ═══════════════════════════════════════════════════════════════════════════
+    Root is a vertical LinearLayout — the ONLY layout that guarantees the
+    BottomNavigationView is absolutely pinned to the screen bottom without any
+    CoordinatorLayout behavior conflicts.
+
+    Structure (top → bottom, no overlapping):
+      1. TopBar   (wrap_content)
+      2. NestedScrollView (layout_weight="1"  → fills ALL remaining space)
+      3. BottomNavigationView (wrap_content)
+
+    fitsSystemWindows on the root → the system pads from the status bar top
+    automatically, so the TopBar sits safely below the status bar on all APIs.
+    ═══════════════════════════════════════════════════════════════════════════
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/scada_bg_root"
+    android:fitsSystemWindows="true">
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- TOP HEADER BAR                                                         -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/scada_bg_card"
+        android:elevation="8dp">
+
+        <!-- Title row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <!-- Brand + station path -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="HYDRO-DATA"
+                    android:textColor="@color/scada_safe"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.1"/>
+
+                <TextView
+                    android:id="@+id/tvStationPath"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="UNIFIED STATION  ·  LIVE"
+                    android:textColor="@color/scada_text_secondary"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.05"/>
+            </LinearLayout>
+
+            <!-- Live pulse dot -->
+            <View
+                android:id="@+id/vStatusDot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_scada_badge"
+                android:backgroundTint="@color/scada_safe"/>
+
+            <TextView
+                android:id="@+id/tvLiveLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="ONLINE"
+                android:textColor="@color/scada_safe"
+                android:textSize="10sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+
+        <!-- Refresh interval sub-bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:background="@color/scada_bg_root">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="REFRESH: "
+                android:textColor="@color/scada_text_label"
+                android:textSize="10sp"
+                android:letterSpacing="0.1"/>
+
+            <Spinner
+                android:id="@+id/spinnerInterval"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:popupBackground="@color/scada_bg_card"/>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="HYDRO-DATA v1.0"
+                android:textColor="@color/scada_text_label"
+                android:textSize="9sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- SCROLLABLE BODY                                                         -->
+    <!-- layout_weight="1" → this view gets ALL remaining vertical space        -->
+    <!-- between the TopBar and the BottomNavigationView. It can NEVER overlap  -->
+    <!-- the nav bar because LinearLayout stacks children sequentially.         -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <!-- ── SYSTEM STATUS BANNER ──────────────────────────────────── -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/bannerCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@color/scada_safe_bg"
+                app:strokeColor="@color/scada_safe"
+                app:strokeWidth="1dp">
+
+                <TextView
+                    android:id="@+id/tvAlarmBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="12dp"
+                    android:gravity="center"
+                    android:text="●  ALL SYSTEMS NOMINAL"
+                    android:textColor="@color/scada_safe"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.1"/>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── METRIC CARDS ROW 1: pH + TDS ────────────────────────── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginBottom="14dp">
+
+                <!-- pH CARD -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPh"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="@color/scada_bg_card"
+                    app:strokeColor="@color/scada_stroke"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <View
+                                android:layout_width="3dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="@color/scada_ph_color"/>
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="pH LEVEL"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="10sp"
+                                android:letterSpacing="0.1"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvPhValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="--"
+                            android:textColor="@color/scada_ph_color"
+                            android:textSize="42sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tvPhStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@color/scada_safe_bg"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingBottom="3dp"
+                            android:text="NOMINAL"
+                            android:textColor="@color/scada_safe"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.1"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- TDS CARD -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTds"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="6dp"
+                    app:cardBackgroundColor="@color/scada_bg_card"
+                    app:strokeColor="@color/scada_stroke"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <View
+                                android:layout_width="3dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="@color/scada_tds_color"/>
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="TDS  ppm"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="10sp"
+                                android:letterSpacing="0.1"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvTdsValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="--"
+                            android:textColor="@color/scada_tds_color"
+                            android:textSize="42sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:id="@+id/tvTdsStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@color/scada_safe_bg"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingBottom="3dp"
+                            android:text="NOMINAL"
+                            android:textColor="@color/scada_safe"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.1"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ── METRIC CARD ROW 2: EC (Conductivity) ───────────────── -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardEc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="6dp"
+                app:cardBackgroundColor="@color/scada_bg_card"
+                app:strokeColor="@color/scada_stroke"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:padding="16dp"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <View
+                                android:layout_width="3dp"
+                                android:layout_height="16dp"
+                                android:layout_marginEnd="8dp"
+                                android:background="@color/scada_ec_color"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="CONDUCTIVITY  µS/cm"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="10sp"
+                                android:letterSpacing="0.1"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvEcValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="--"
+                            android:textColor="@color/scada_ec_color"
+                            android:textSize="42sp"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="end|center_vertical">
+
+                        <TextView
+                            android:id="@+id/tvEcStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@color/scada_safe_bg"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
+                            android:text="NOMINAL"
+                            android:textColor="@color/scada_safe"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.1"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ── CLOUD AI FORECAST CARD ─────────────────────────────── -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="6dp"
+                app:cardBackgroundColor="@color/scada_bg_card"
+                app:strokeColor="@color/scada_ai_color"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <!-- Header -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="⚡"
+                            android:textSize="16sp"
+                            android:layout_marginEnd="8dp"/>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="CLOUD AI FORECAST"
+                                android:textColor="@color/scada_ai_color"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:letterSpacing="0.1"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Next-cycle ML prediction engine"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="10sp"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvAiWarning"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@color/scada_warning_bg"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingBottom="3dp"
+                            android:text="⚠ WATCH"
+                            android:textColor="@color/scada_warning"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"/>
+                    </LinearLayout>
+
+                    <!-- Predicted values row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <!-- Predicted pH -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:background="@color/scada_bg_root"
+                            android:padding="10dp"
+                            android:layout_marginEnd="5dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PRED. pH"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="9sp"
+                                android:letterSpacing="0.1"/>
+
+                            <TextView
+                                android:id="@+id/tvPredictedPh"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/scada_ai_color"
+                                android:textSize="24sp"
+                                android:textStyle="bold"/>
+                        </LinearLayout>
+
+                        <!-- Predicted TDS -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:background="@color/scada_bg_root"
+                            android:padding="10dp"
+                            android:layout_marginStart="5dp"
+                            android:layout_marginEnd="5dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PRED. TDS"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="9sp"
+                                android:letterSpacing="0.1"/>
+
+                            <TextView
+                                android:id="@+id/tvPredictedTds"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/scada_ai_color"
+                                android:textSize="24sp"
+                                android:textStyle="bold"/>
+                        </LinearLayout>
+
+                        <!-- Predicted EC -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:background="@color/scada_bg_root"
+                            android:padding="10dp"
+                            android:layout_marginStart="5dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PRED. EC"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="9sp"
+                                android:letterSpacing="0.1"/>
+
+                            <TextView
+                                android:id="@+id/tvPredictedEc"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="--"
+                                android:textColor="@color/scada_ec_color"
+                                android:textSize="24sp"
+                                android:textStyle="bold"/>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="µS/cm"
+                                android:textColor="@color/scada_text_secondary"
+                                android:textSize="8sp"
+                                android:letterSpacing="0.05"/>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- BOTTOM NAVIGATION BAR — always last child, always at screen bottom.   -->
+    <!-- LinearLayout stacks this BELOW the scroll area. It cannot scroll.     -->
+    <!-- Settings item visibility is toggled in DashboardActivity for roles.   -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/scada_bg_card"
+        app:itemIconTint="@color/scada_text_secondary"
+        app:itemTextColor="@color/scada_text_secondary"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu"
+        app:elevation="16dp"/>
+
+</LinearLayout>

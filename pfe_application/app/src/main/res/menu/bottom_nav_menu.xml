@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    BottomNavigationView menu for HYDRO-DATA SCADA Dashboard.
+    Items:
+      1. dashboard  – Home / Live telemetry (always visible)
+      2. history    – History log (always visible)
+      3. settings   – Station settings (admin-only, toggled from code)
+      4. switch     – Switch station / go back to hierarchy (always visible)
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@android:drawable/ic_menu_compass"
+        android:title="Dashboard"
+        android:enabled="true" />
+
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@android:drawable/ic_menu_recent_history"
+        android:title="History"
+        android:enabled="true" />
+
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@android:drawable/ic_menu_preferences"
+        android:title="Settings"
+        android:enabled="true" />
+
+    <item
+        android:id="@+id/nav_switch"
+        android:icon="@android:drawable/ic_menu_rotate"
+        android:title="Switch"
+        android:enabled="true" />
+
+</menu>

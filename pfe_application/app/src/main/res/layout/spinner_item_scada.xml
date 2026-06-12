@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    spinner_item_scada.xml
+    ─────────────────────────────────────────────────────────────────────────
+    Custom spinner item for the HYDRO-DATA SCADA dark theme.
+
+    Used as the SELECTED ITEM view (the collapsed spinner row).
+    • Text color: #EAEEF5 (scada_text_primary) — visible on dark backgrounds.
+    • Padding matches the EditText inputs for visual consistency.
+    • The ▾ chevron at the end acts as a dropdown indicator since the
+      custom background replaces the system spinner arrow.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="14dp"
+    android:paddingEnd="12dp">
+
+    <TextView
+        android:id="@android:id/text1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="#EAEEF5"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif"
+        android:singleLine="true"
+        android:ellipsize="end" />
+
+    <!-- Dropdown chevron — replaces the lost system arrow -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="▾"
+        android:textColor="#5A6A80"
+        android:textSize="16sp"
+        android:paddingStart="6dp" />
+
+</LinearLayout>

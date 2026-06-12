@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial Telemetry & Analytics Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <style>
+        #login-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #020617; display: flex;
+            align-items: center; justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+        #login-screen.hidden { opacity: 0; pointer-events: none; }
+        #login-screen::before {
+            content: ''; position: absolute; inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px,
+                rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px);
+            pointer-events: none;
+        }
+        #login-screen::after {
+            content: ''; position: absolute;
+            width: 600px; height: 600px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(6,182,212,0.06) 0%, transparent 70%);
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            pointer-events: none; animation: pulse-orb 4s ease-in-out infinite;
+        }
+        @keyframes pulse-orb {
+            0%, 100% { transform: translate(-50%,-50%) scale(1);    opacity: 0.7; }
+            50%       { transform: translate(-50%,-50%) scale(1.15); opacity: 1;   }
+        }
+        .login-card {
+            position: relative; z-index: 1;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(34,211,238,0.15);
+            border-radius: 20px; padding: 48px 44px;
+            width: 100%; max-width: 420px;
+            box-shadow: 0 0 60px rgba(6,182,212,0.08), 0 25px 50px rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+        }
+        .login-input {
+            width: 100%; background: rgba(30,41,59,0.8);
+            border: 1px solid rgba(71,85,105,0.5);
+            border-radius: 10px; color: #e2e8f0;
+            font-size: 14px; padding: 12px 16px; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        .login-input:focus {
+            border-color: rgba(34,211,238,0.5);
+            box-shadow: 0 0 0 3px rgba(34,211,238,0.08);
+        }
+        .login-input::placeholder { color: #475569; }
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #0891b2, #0e7490);
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 14px; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 13px; cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .login-btn:hover   { opacity: 0.92; }
+        .login-btn:active  { transform: scale(0.98); }
+        .login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .login-btn .btn-spinner {
+            display: none; width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white; border-radius: 50%;
+            animation: spin 0.7s linear infinite; margin: 0 auto;
+        }
+        .login-btn.loading .btn-text    { display: none; }
+        .login-btn.loading .btn-spinner { display: block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error-msg {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.25);
+            border-radius: 8px; color: #fca5a5;
+            font-size: 12px; padding: 10px 14px; display: none;
+        }
+        .error-msg.visible { display: block; }
+        #app-shell { display: none; }
+        #app-shell.visible { display: block; }
+        @keyframes ai-pulse {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.6; }
+        }
+        .ai-analyzing { animation: ai-pulse 1.5s ease-in-out infinite; }
+
+        /* Station tab styles */
+        .station-tab {
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            border: 1px solid rgba(71,85,105,0.4);
+            background: rgba(30,41,59,0.5);
+            color: #64748b;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+        .station-tab:hover { border-color: rgba(34,211,238,0.3); color: #94a3b8; }
+        .station-tab.active {
+            background: rgba(34,211,238,0.1);
+            border-color: rgba(34,211,238,0.4);
+            color: #22d3ee;
+        }
+
+        /* Chart container per station */
+        .station-chart-block { display: none; }
+        .station-chart-block.active { display: block; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased">
+
+    <!-- ==================== LOGIN ==================== -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="text-center mb-8">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <div style="width:10px;height:10px;background:#10b981;border-radius:50%;animation:pulse-orb 2s infinite;"></div>
+                    <span style="font-size:13px;font-weight:800;letter-spacing:0.15em;color:#94a3b8;text-transform:uppercase;">Hydro-Data</span>
+                </div>
+                <h1 style="font-size:22px;font-weight:900;color:#e2e8f0;letter-spacing:-0.01em;">SCADA Supervision Layer</h1>
+                <p style="font-size:12px;color:#475569;margin-top:6px;letter-spacing:0.04em;">Authorized Access Only — Sagemcom Kram Site</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+                <div>
+                    <label style="font-size:11px;font-weight:600;color:#64748b;letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:8px;">Email Address</label>
+                    <input id="login-email" type="email" class="login-input" placeholder="your@email.com" autocomplete="email">
+                </div>
+                <div>
+                    <label style="font-size:11px;font-weight:600;color:#64748b;letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:8px;">Password</label>
+                    <input id="login-password" type="password" class="login-input" placeholder="••••••••••" autocomplete="current-password">
+                </div>
+                <div id="login-error" class="error-msg">
+                    <span id="login-error-text">Invalid credentials.</span>
+                </div>
+                <button id="login-btn" class="login-btn" onclick="handleLogin()">
+                    <span class="btn-text">Sign In to Dashboard</span>
+                    <span class="btn-spinner"></span>
+                </button>
+            </div>
+            <p style="font-size:11px;color:#334155;text-align:center;margin-top:24px;">
+                Accounts are provisioned via the mobile admin application.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== APP SHELL ==================== -->
+    <div id="app-shell">
+        <header class="border-b border-slate-800 bg-slate-950 px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="h-3 w-3 bg-emerald-500 rounded-full animate-pulse"></div>
+                <h1 class="text-xl font-bold tracking-wider text-slate-200">HYDRO-DATA
+                    <span class="text-cyan-400 font-medium text-sm ml-2">SCADA — SAGEMCOM KRAM</span>
+                </h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="exportToCSV()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2 rounded-lg border border-slate-700 transition cursor-pointer">
+                    📥 Export Ledger (.CSV)
+                </button>
+                <div class="flex items-center space-x-2 bg-slate-900 px-4 py-1.5 rounded-full border border-slate-800">
+                    <span class="text-xs text-slate-400">User:</span>
+                    <span id="user-email-display" class="text-xs text-emerald-400 font-mono font-semibold">—</span>
+                </div>
+                <button onclick="handleLogout()" class="bg-rose-900/30 hover:bg-rose-900/50 text-rose-400 text-xs font-semibold px-4 py-2 rounded-lg border border-rose-800/40 transition cursor-pointer">
+                    Sign Out
+                </button>
+                <div class="text-sm text-slate-400 bg-slate-900 px-4 py-1.5 rounded-full border border-slate-800">
+                    Site: <span class="text-cyan-400 font-mono">Sagemcom Kram</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-8 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- ===== LEFT (3/4) ===== -->
+            <div class="lg:col-span-3 space-y-8">
+
+                <!-- KPI Cards -->
+                <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Potential Hydrogen (pH)</p>
+                                <h3 id="current-ph" class="text-4xl font-black text-cyan-400 mt-2">--.-</h3>
+                            </div>
+                            <span id="badge-ph" class="text-[10px] uppercase font-bold tracking-wider bg-slate-800 text-slate-400 px-2.5 py-1 rounded-md border border-slate-700">Initializing</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Dissolved Solids (TDS)</p>
+                                <h3 id="current-tds" class="text-4xl font-black text-amber-400 mt-2">---- <span class="text-sm font-normal text-slate-500">ppm</span></h3>
+                            </div>
+                            <span id="badge-tds" class="text-[10px] uppercase font-bold tracking-wider bg-slate-800 text-slate-400 px-2.5 py-1 rounded-md border border-slate-700">Initializing</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Electrical Cond. (EC)</p>
+                                <h3 id="current-ec" class="text-4xl font-black text-emerald-400 mt-2">---- <span class="text-sm font-normal text-slate-500">µS/cm</span></h3>
+                            </div>
+                            <span id="badge-ec" class="text-[10px] uppercase font-bold tracking-wider bg-slate-800 text-slate-400 px-2.5 py-1 rounded-md border border-slate-700">Initializing</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI Banner -->
+                <section id="ai-banner" class="rounded-2xl border p-5 shadow-xl transition-all duration-500 bg-slate-950 border-slate-700">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-2xl">🤖</span>
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Cloud AI Future Forecast (Linear Regression)</p>
+                                <p id="ai-status" class="text-base font-bold text-slate-300 ai-analyzing">Analyzing data...</p>
+                                <p id="ai-detail" class="text-xs text-slate-500 mt-0.5">Waiting for prediction engine</p>
+                                <div class="flex space-x-4 mt-2 text-[10px] text-slate-500">
+                                    <span>Dataset Size: <b id="ai-data-points" class="text-slate-300">--</b></span>
+                                    <span>Last Cycle Run: <b id="ai-last-run" class="text-slate-300">--:--:--</b></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right space-y-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-center">
+                                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Predicted pH</p>
+                                    <p id="ai-pred-ph" class="text-2xl font-black text-cyan-400">-.-</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Predicted TDS</p>
+                                    <p id="ai-pred-tds" class="text-2xl font-black text-amber-400">--- <span class="text-sm font-normal text-slate-500">ppm</span></p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Predicted EC</p>
+                                    <p id="ai-pred-ec" class="text-2xl font-black text-emerald-400">--- <span class="text-sm font-normal text-slate-500">µS</span></p>
+                                </div>
+                            </div>
+                            <p id="ai-last-updated" class="text-[10px] text-slate-600 text-right">—</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== HISTORICAL TREND ANALYTICS — Per Station ===== -->
+                <section class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-200">Historical Trend Analytics</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Telemetry logging synced continuously at 30-second intervals</p>
+                        </div>
+                        <span class="text-xs bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-3 py-1 rounded-md font-medium">Live Stream Active</span>
+                    </div>
+
+                    <!-- Station Tabs -->
+                    <div class="flex items-center space-x-2 mb-5 pb-4 border-b border-slate-800">
+                        <span class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider mr-1">Station:</span>
+                        <div id="station-tabs" class="flex flex-wrap gap-2">
+                            <!-- Tabs injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Chart blocks — one per station, injected by JS -->
+                    <div id="station-charts-container">
+                        <!-- Injected by JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- ===== RIGHT (1/4) ===== -->
+            <div class="space-y-6">
+                <!-- Batch Stats -->
+                <div class="bg-gradient-to-b from-slate-950 to-slate-900 p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+                    <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wider border-b border-slate-800 pb-2">Batch Statistics (20pt Window)</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Avg pH</p>
+                            <p id="stat-avg-ph" class="text-xl font-bold text-cyan-400 mt-1">--.-</p>
+                        </div>
+                        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Max TDS</p>
+                            <p id="stat-max-tds" class="text-xl font-bold text-amber-400 mt-1">--</p>
+                        </div>
+                        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Min TDS</p>
+                            <p id="stat-min-tds" class="text-xl font-bold text-amber-300 mt-1">--</p>
+                        </div>
+                        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Min pH</p>
+                            <p id="stat-min-ph" class="text-xl font-bold text-cyan-300 mt-1">--.-</p>
+                        </div>
+                        <!-- EC stats -->
+                        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800 border-l-2 border-l-emerald-700/60">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Max EC</p>
+                            <p id="stat-max-ec" class="text-xl font-bold text-emerald-400 mt-1">--.-</p>
+                            <p class="text-[9px] text-slate-600 mt-0.5">µS/cm</p>
+                        </div>
+                        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800 border-l-2 border-l-emerald-700/60">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Min EC</p>
+                            <p id="stat-min-ec" class="text-xl font-bold text-emerald-300 mt-1">--.-</p>
+                            <p class="text-[9px] text-slate-600 mt-0.5">µS/cm</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Threshold Bounds — now includes EC -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+                    <h2 class="text-sm font-bold text-slate-300 uppercase tracking-wider border-b border-slate-800 pb-2">Active Threshold Bounds</h2>
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-lg">
+                            <span class="text-slate-400">Min Allowed pH</span>
+                            <span id="thresh-min-ph" class="font-mono font-bold text-slate-200">--.-</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-lg">
+                            <span class="text-slate-400">Max Allowed pH</span>
+                            <span id="thresh-max-ph" class="font-mono font-bold text-slate-200">--.-</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-lg">
+                            <span class="text-slate-400">Min Allowed TDS</span>
+                            <span id="thresh-min-tds" class="font-mono font-bold text-slate-200">--- ppm</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-lg">
+                            <span class="text-slate-400">Max Critical TDS</span>
+                            <span id="thresh-max-tds" class="font-mono font-bold text-slate-200">--- ppm</span>
+                        </div>
+                        <!-- NEW: EC thresholds -->
+                        <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-lg border-l-2 border-emerald-700/60">
+                            <span class="text-slate-400">Min Allowed EC</span>
+                            <span id="thresh-min-ec" class="font-mono font-bold text-emerald-400">--- µS/cm</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-lg border-l-2 border-emerald-700/60">
+                            <span class="text-slate-400">Max Critical EC</span>
+                            <span id="thresh-max-ec" class="font-mono font-bold text-emerald-400">--- µS/cm</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-500 italic text-center mt-2">Threshold matrix managed dynamically via Mobile Admin credentials.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // =============================================
+        // DEVICE LOCATION — must match ESP32 & Firebase
+        // =============================================
+        const COMPANY = "Sagemcom";
+        const SITE    = "Sagemcom_Kram";
+
+        // All known stations under Sagemcom_Kram
+        // The dashboard auto-discovers them from Firebase but we seed with known ones
+        const KNOWN_STATIONS = ["Station_1", "Station_2", "Station_3"];
+
+        // Active station for the KPI cards + AI predictions (Station_1 is primary)
+        let activeKpiStation = KNOWN_STATIONS[0];
+        let activeChartStation = KNOWN_STATIONS[0];
+
+        const BASE = (station) => `/water_data/${COMPANY}/${SITE}/${station}`;
+
+        // -----------------------------------------------
+        // Firebase Init
+        // -----------------------------------------------
+        const firebaseConfig = {
+            apiKey:            "AIzaSyBUiT2EUgOBuTZpsZiEnhA-4K-r4cHPRfE",
+            authDomain:        "fir-pfe-a7c01.firebaseapp.com",
+            databaseURL:       "https://fir-pfe-a7c01-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId:         "fir-pfe-a7c01",
+            storageBucket:     "fir-pfe-a7c01.firebasestorage.app",
+            messagingSenderId: "487386498477",
+            appId:             "1:487386498477:web:6d1b18bd5029f5163d0d24",
+            measurementId:     "G-XFP1L09Z6D"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const auth     = firebase.auth();
+
+        // Check /users/{uid}/company === "Sagemcom" before allowing access
+        function checkCompanyAndProceed(user) {
+            database.ref(`/users/${user.uid}`).once('value', (snapshot) => {
+                const userData = snapshot.val();
+                if (userData && userData.company === 'Sagemcom') {
+                    showDashboard(user);
+                } else {
+                    auth.signOut();
+                    // Show login with error
+                    showLogin();
+                    const errBox  = document.getElementById('login-error');
+                    const errText = document.getElementById('login-error-text');
+                    errText.innerText = "Access denied. This dashboard is restricted to Sagemcom accounts.";
+                    errBox.classList.add('visible');
+                }
+            });
+        }
+
+        auth.onAuthStateChanged((user) => {
+            if (user) { checkCompanyAndProceed(user); }
+            else      { showLogin();                  }
+        });
+
+        function showDashboard(user) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.add('visible');
+            document.getElementById('user-email-display').innerText = user.email;
+            initDashboard();
+        }
+
+        function showLogin() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('app-shell').classList.remove('visible');
+        }
+
+        function handleLogin() {
+            const email    = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn      = document.getElementById('login-btn');
+            const errBox   = document.getElementById('login-error');
+            const errText  = document.getElementById('login-error-text');
+
+            if (!email || !password) {
+                errText.innerText = "Please enter your email and password.";
+                errBox.classList.add('visible');
+                return;
+            }
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+            errBox.classList.remove('visible');
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then(() => { btn.classList.remove('loading'); btn.disabled = false; })
+                .catch((error) => {
+                    btn.classList.remove('loading'); btn.disabled = false;
+                    const messages = {
+                        'auth/user-not-found'    : 'No account found with this email.',
+                        'auth/wrong-password'    : 'Incorrect password. Please try again.',
+                        'auth/invalid-email'     : 'The email address format is invalid.',
+                        'auth/too-many-requests' : 'Too many failed attempts. Locked temporarily.',
+                        'auth/invalid-credential': 'Invalid credentials. Check email and password.',
+                    };
+                    errText.innerText = messages[error.code] || error.message;
+                    errBox.classList.add('visible');
+                });
+        }
+
+        document.getElementById('login-password').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+        document.getElementById('login-email').addEventListener('keydown',    (e) => { if (e.key === 'Enter') handleLogin(); });
+
+        function handleLogout() {
+            // Detach all listeners for all known stations
+            KNOWN_STATIONS.forEach(st => {
+                database.ref(`${BASE(st)}/settings`).off();
+                database.ref(`${BASE(st)}/current`).off();
+                database.ref(`${BASE(st)}/history`).off();
+                database.ref(`${BASE(st)}/ai_predictions`).off();
+            });
+            // Destroy all chart instances
+            KNOWN_STATIONS.forEach(st => {
+                if (window.stationCharts && window.stationCharts[st]) {
+                    window.stationCharts[st].destroy();
+                    delete window.stationCharts[st];
+                }
+            });
+            auth.signOut();
+        }
+
+        // -----------------------------------------------
+        // Per-station state
+        // -----------------------------------------------
+        let rawHistoryCache = [];
+        let bounds = { minPh: 6.5, maxPh: 8.5, minTds: 0, maxTds: 500, minEc: 0, maxEc: 1500 };
+        window.stationCharts   = {};   // chart instances keyed by station name
+        window.stationCaches   = {};   // raw history cache keyed by station name
+        let discoveredStations = [];   // stations found in Firebase
+
+        // -----------------------------------------------
+        // Build station tabs + chart blocks
+        // -----------------------------------------------
+        function buildStationUI(stations) {
+            const tabsContainer   = document.getElementById('station-tabs');
+            const chartContainer  = document.getElementById('station-charts-container');
+            tabsContainer.innerHTML  = '';
+            chartContainer.innerHTML = '';
+
+            stations.forEach((st, idx) => {
+                // Tab button
+                const tab = document.createElement('button');
+                tab.className = 'station-tab' + (idx === 0 ? ' active' : '');
+                tab.dataset.station = st;
+                tab.innerText = st.replace(/_/g, ' ');
+                tab.onclick = () => switchChartStation(st);
+                tabsContainer.appendChild(tab);
+
+                // Chart block wrapper
+                const block = document.createElement('div');
+                block.id = `chart-block-${st}`;
+                block.className = 'station-chart-block' + (idx === 0 ? ' active' : '');
+                block.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">${st.replace(/_/g, ' ')}</span>
+                        <button onclick="exportStationCSV('${st}')" class="text-[10px] text-cyan-500 hover:text-cyan-300 bg-slate-900 px-3 py-1 rounded border border-slate-700 font-semibold transition">📥 Export ${st}</button>
+                    </div>
+                    <div class="h-[340px] w-full">
+                        <canvas id="chart-canvas-${st}"></canvas>
+                    </div>
+                `;
+                chartContainer.appendChild(block);
+            });
+        }
+
+        function switchChartStation(st) {
+            activeChartStation = st;
+            // Update tabs
+            document.querySelectorAll('.station-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.station === st);
+            });
+            // Update chart blocks
+            document.querySelectorAll('.station-chart-block').forEach(b => {
+                b.classList.toggle('active', b.id === `chart-block-${st}`);
+            });
+            // Update the batch stats to reflect active chart station
+            updateBatchStats(st);
+        }
+
+        function updateBatchStats(st) {
+            const cache = window.stationCaches[st] || [];
+            if (cache.length === 0) {
+                document.getElementById('stat-avg-ph').innerText  = '--.-';
+                document.getElementById('stat-max-tds').innerText = '--';
+                document.getElementById('stat-min-tds').innerText = '--';
+                document.getElementById('stat-min-ph').innerText  = '--.-';
+                document.getElementById('stat-max-ec').innerText  = '--.-';
+                document.getElementById('stat-min-ec').innerText  = '--.-';
+                return;
+            }
+            let phSum = 0, maxTds = 0, minTds = Infinity, minPh = 14;
+            let maxEc = -Infinity, minEc = Infinity, ecCount = 0;
+            cache.forEach(r => {
+                phSum += r.ph;
+                if (r.tds > maxTds) maxTds = r.tds;
+                if (r.tds < minTds) minTds = r.tds;
+                if (r.ph  < minPh)  minPh  = r.ph;
+                if (r.ec !== null && r.ec !== undefined) {
+                    if (r.ec > maxEc) maxEc = r.ec;
+                    if (r.ec < minEc) minEc = r.ec;
+                    ecCount++;
+                }
+            });
+            document.getElementById('stat-avg-ph').innerText  = (phSum / cache.length).toFixed(2);
+            document.getElementById('stat-max-tds').innerText = maxTds;
+            document.getElementById('stat-min-tds').innerText = minTds === Infinity ? 0 : minTds;
+            document.getElementById('stat-min-ph').innerText  = minPh.toFixed(2);
+            if (ecCount > 0) {
+                document.getElementById('stat-max-ec').innerText = maxEc.toFixed(1);
+                document.getElementById('stat-min-ec').innerText = minEc.toFixed(1);
+            } else {
+                document.getElementById('stat-max-ec').innerText = '--.-';
+                document.getElementById('stat-min-ec').innerText = '--.-';
+            }
+        }
+
+        // -----------------------------------------------
+        // Build a Chart.js instance for a station
+        // -----------------------------------------------
+        function buildChart(st) {
+            const canvasId = `chart-canvas-${st}`;
+            const canvas   = document.getElementById(canvasId);
+            if (!canvas) return null;
+            const ctx = canvas.getContext('2d');
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'pH Level',
+                            data: [],
+                            borderColor: '#22d3ee',
+                            backgroundColor: 'rgba(34,211,238,0.05)',
+                            borderWidth: 3, tension: 0.4, pointRadius: 4,
+                            yAxisID: 'y-ph'
+                        },
+                        {
+                            label: 'TDS (ppm)',
+                            data: [],
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'rgba(251,191,36,0.05)',
+                            borderWidth: 3, tension: 0.4, pointRadius: 4,
+                            yAxisID: 'y-tds'
+                        },
+                        {
+                            label: 'EC (µS/cm)',
+                            data: [],
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52,211,153,0.05)',
+                            borderWidth: 2, tension: 0.4, pointRadius: 3,
+                            borderDash: [4, 3],
+                            yAxisID: 'y-tds'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8', font: { weight: 'bold' } } }
+                    },
+                    scales: {
+                        x:       { grid: { color: '#1e293b' }, ticks: { color: '#64748b' } },
+                        'y-ph':  { type: 'linear', position: 'left',  min: 0, max: 14,   grid: { color: '#1e293b' }, ticks: { color: '#22d3ee' } },
+                        'y-tds': { type: 'linear', position: 'right', min: 0, max: 2000, grid: { display: false },   ticks: { color: '#fbbf24' } }
+                    }
+                }
+            });
+        }
+
+        // -----------------------------------------------
+        // Main init
+        // -----------------------------------------------
+        function initDashboard() {
+            rawHistoryCache = [];
+
+            // Auto-discover stations from Firebase under Sagemcom_Kram
+            database.ref(`/water_data/${COMPANY}/${SITE}`).once('value', (snapshot) => {
+                const siteData = snapshot.val();
+                if (siteData) {
+                    discoveredStations = Object.keys(siteData).filter(k => k.startsWith('Station'));
+                } else {
+                    discoveredStations = KNOWN_STATIONS.filter((_, i) => i === 0); // fallback
+                }
+                if (discoveredStations.length === 0) discoveredStations = [KNOWN_STATIONS[0]];
+                discoveredStations.sort();
+
+                // Build UI
+                buildStationUI(discoveredStations);
+
+                // Build charts after DOM is ready
+                setTimeout(() => {
+                    discoveredStations.forEach(st => {
+                        window.stationCharts[st] = buildChart(st);
+                        window.stationCaches[st] = [];
+                        listenHistory(st);
+                    });
+                }, 50);
+
+                // Attach KPI/AI/settings listeners for Station_1 (primary)
+                const primaryStation = discoveredStations[0];
+                activeKpiStation     = primaryStation;
+                activeChartStation   = primaryStation;
+                listenSettings(primaryStation);
+                listenCurrent(primaryStation);
+                listenAi(primaryStation);
+            });
+        }
+
+        // -----------------------------------------------
+        // Settings listener (reads EC min/max too)
+        // -----------------------------------------------
+        function listenSettings(st) {
+            database.ref(`${BASE(st)}/settings`).on('value', (snapshot) => {
+                const s = snapshot.val();
+                if (s) {
+                    bounds.minPh  = s.min_ph  ?? 6.5;
+                    bounds.maxPh  = s.max_ph  ?? 8.5;
+                    bounds.minTds = s.min_tds ?? 0;
+                    bounds.maxTds = s.max_tds ?? 500;
+                    bounds.minEc  = s.min_ec  ?? 0;
+                    bounds.maxEc  = s.max_ec  ?? 1500;
+
+                    document.getElementById('thresh-min-ph').innerText  = parseFloat(bounds.minPh).toFixed(1);
+                    document.getElementById('thresh-max-ph').innerText  = parseFloat(bounds.maxPh).toFixed(1);
+                    document.getElementById('thresh-min-tds').innerText = `${parseInt(bounds.minTds)} ppm`;
+                    document.getElementById('thresh-max-tds').innerText = `${parseInt(bounds.maxTds)} ppm`;
+                    document.getElementById('thresh-min-ec').innerText  = `${parseFloat(bounds.minEc).toFixed(0)} µS/cm`;
+                    document.getElementById('thresh-max-ec').innerText  = `${parseFloat(bounds.maxEc).toFixed(0)} µS/cm`;
+                }
+            });
+        }
+
+        // -----------------------------------------------
+        // Current live values listener
+        // -----------------------------------------------
+        function listenCurrent(st) {
+            database.ref(`${BASE(st)}/current`).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (!data) return;
+
+                if (data.ph !== undefined) {
+                    const ph = parseFloat(data.ph);
+                    document.getElementById('current-ph').innerText = ph.toFixed(2);
+                    const b = document.getElementById('badge-ph');
+                    if (ph < bounds.minPh) {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-rose-500/10 text-rose-400 px-2.5 py-1 rounded-md border border-rose-500/30";
+                        b.innerText = "Acidic Alert";
+                    } else if (ph > bounds.maxPh) {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded-md border border-amber-500/30";
+                        b.innerText = "Alkaline Alert";
+                    } else {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-md border border-emerald-500/30";
+                        b.innerText = "Optimal";
+                    }
+                }
+
+                if (data.tds !== undefined) {
+                    const tds = parseInt(data.tds);
+                    document.getElementById('current-tds').innerHTML = `${tds} <span class="text-sm font-normal text-slate-500">ppm</span>`;
+                    const b = document.getElementById('badge-tds');
+                    if (tds > bounds.maxTds) {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-rose-500/10 text-rose-400 px-2.5 py-1 rounded-md border border-rose-500/30";
+                        b.innerText = "Contaminated";
+                    } else {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-md border border-emerald-500/30";
+                        b.innerText = "Safe Profile";
+                    }
+                }
+
+                if (data.ec !== undefined) {
+                    const ec = parseFloat(data.ec);
+                    document.getElementById('current-ec').innerHTML = `${ec.toFixed(1)} <span class="text-sm font-normal text-slate-500">µS/cm</span>`;
+                    // EC badge logic
+                    const b = document.getElementById('badge-ec');
+                    if (ec < bounds.minEc) {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-sky-500/10 text-sky-400 px-2.5 py-1 rounded-md border border-sky-500/30";
+                        b.innerText = "Low EC";
+                    } else if (ec > bounds.maxEc) {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-rose-500/10 text-rose-400 px-2.5 py-1 rounded-md border border-rose-500/30";
+                        b.innerText = "High EC Alert";
+                    } else {
+                        b.className = "text-[10px] uppercase font-bold tracking-wider bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-md border border-emerald-500/30";
+                        b.innerText = "Live Sync";
+                    }
+                }
+            });
+        }
+
+        // -----------------------------------------------
+        // AI predictions listener
+        // -----------------------------------------------
+        function listenAi(st) {
+            database.ref(`${BASE(st)}/ai_predictions`).on('value', (snapshot) => {
+                const ai = snapshot.val();
+                if (!ai) return;
+
+                const banner = document.getElementById('ai-banner');
+                const status = document.getElementById('ai-status');
+                const detail = document.getElementById('ai-detail');
+
+                document.getElementById('ai-pred-ph').innerText   = ai.predicted_ph  !== undefined ? parseFloat(ai.predicted_ph).toFixed(2) : '-.-';
+                document.getElementById('ai-pred-tds').innerHTML  = ai.predicted_tds !== undefined ? `${parseFloat(ai.predicted_tds).toFixed(1)} <span class="text-xs text-slate-500">ppm</span>` : '---';
+                document.getElementById('ai-pred-ec').innerHTML   = ai.predicted_ec  !== undefined ? `${parseFloat(ai.predicted_ec).toFixed(1)} <span class="text-xs text-slate-500">µS</span>` : '---';
+                document.getElementById('ai-last-updated').innerText = ai.last_updated ? `Updated: ${ai.last_updated}` : '—';
+                document.getElementById('ai-data-points').innerText  = ai.data_points_used ? `${ai.data_points_used} pts` : '--';
+                document.getElementById('ai-last-run').innerText     = ai.last_updated || '--:--:--';
+
+                if (ai.status_forecast === 'System Stable') {
+                    banner.className = "rounded-2xl border p-5 shadow-xl transition-all duration-500 bg-emerald-950/30 border-emerald-800/40";
+                    status.className = "text-base font-bold text-emerald-400";
+                    status.innerText = "✅ System Stable";
+                } else {
+                    banner.className = "rounded-2xl border p-5 shadow-xl transition-all duration-500 bg-rose-950/30 border-rose-800/40";
+                    status.className = "text-base font-bold text-rose-400";
+                    status.innerText = "⚠️ Degraded Status Trend";
+                }
+                detail.innerText = ai.detail || "System operational diagnostics ongoing.";
+            });
+        }
+
+        // -----------------------------------------------
+        // History listener — per station
+        // -----------------------------------------------
+        function listenHistory(st) {
+            database.ref(`${BASE(st)}/history`).limitToLast(20).on('value', (snapshot) => {
+                const historyData = snapshot.val();
+                if (!historyData) return;
+
+                const labels = [], phValues = [], tdsValues = [], ecValues = [];
+                const cache  = [];
+                let index = 1;
+
+                Object.keys(historyData).forEach((key) => {
+                    const entry = historyData[key];
+                    if (!entry || entry.ph === undefined || entry.tds === undefined) return;
+
+                    const label     = entry.timestamp
+                        ? new Date(entry.timestamp * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        : `Log #${index}`;
+                    const runPh  = parseFloat(entry.ph);
+                    const runTds = parseInt(entry.tds);
+                    const runEc  = entry.ec !== undefined ? parseFloat(entry.ec) : null;
+
+                    labels.push(label);
+                    phValues.push(runPh);
+                    tdsValues.push(runTds);
+                    ecValues.push(runEc);
+                    cache.push({ id: index, ph: runPh, tds: runTds, ec: runEc, time: label });
+                    index++;
+                });
+
+                window.stationCaches[st] = cache;
+
+                const chart = window.stationCharts[st];
+                if (chart) {
+                    chart.data.labels           = labels;
+                    chart.data.datasets[0].data = phValues;
+                    chart.data.datasets[1].data = tdsValues;
+                    chart.data.datasets[2].data = ecValues;
+                    chart.update();
+                }
+
+                // If this is the currently active chart station, also update batch stats
+                if (st === activeChartStation) {
+                    updateBatchStats(st);
+                }
+            });
+        }
+
+        // -----------------------------------------------
+        // CSV Export — active chart station
+        // -----------------------------------------------
+        function exportToCSV() {
+            exportStationCSV(activeChartStation);
+        }
+
+        function exportStationCSV(st) {
+            const cache = window.stationCaches[st] || [];
+            if (cache.length === 0) {
+                alert(`Telemetry cache for ${st} is empty.`);
+                return;
+            }
+            let csvContent = "data:text/csv;charset=utf-8,Sequence,Timestamp,pH Value,TDS Density(ppm),EC (µS/cm)\n";
+            cache.forEach(row => {
+                csvContent += `${row.id},${row.time},${row.ph},${row.tds},${row.ec ?? ''}\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `SCADA_${st}_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

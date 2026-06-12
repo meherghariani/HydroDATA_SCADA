@@ -1,0 +1,119 @@
+{
+  "rules": {
+
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".indexOn": ["company", "status"],
+
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+
+        ".write": "auth != null && (auth.uid === $uid && (!data.exists() || data.child('role').val() !== 'admin') || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+
+        ".validate": "!newData.exists() || newData.hasChildren(['email', 'company', 'status'])",
+
+        "email": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "company": {
+          ".validate": "newData.isString() && (newData.val() === 'Sagemcom' || newData.val() === 'Nestle' || newData.val() === 'Said')"
+        },
+        "status": {
+          ".read":  "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid && newData.val() === 'pending' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+          ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved')"
+        },
+        "role": {
+          ".read":  "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+          ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (auth.uid === $uid && !data.exists() && newData.val() === 'user'))",
+          ".validate": "newData.isString() && (newData.val() === 'user' || newData.val() === 'admin')"
+        },
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "displayName": {
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+
+    "admin_requests": {
+      ".read":  "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": "auth != null",
+
+      "$request_id": {
+        ".validate": "newData.hasChildren(['uid', 'email', 'company', 'timestamp', 'status'])",
+
+        "uid":       { ".validate": "newData.isString() && newData.val() === auth.uid" },
+        "email":     { ".validate": "newData.isString() && newData.val().length > 0" },
+        "company":   { ".validate": "newData.isString() && (newData.val() === 'Sagemcom' || newData.val() === 'Nestle' || newData.val() === 'Said')" },
+        "timestamp": { ".validate": "newData.isNumber()" },
+        "status": {
+          ".write": "auth != null && (auth.uid === data.parent().child('uid').val() && newData.val() === 'pending' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+          ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected')"
+        },
+        "reviewedBy": { ".validate": "newData.isString()" },
+        "reviewedAt": { ".validate": "newData.isNumber()" }
+      }
+    },
+
+    "water_data": {
+      "$company": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('company').val() === $company",
+        ".write": false,
+
+        "$site": {
+          "$station": {
+
+            "current": {
+              ".write": "auth != null",
+              ".validate": "newData.hasChildren(['ph', 'tds', 'ec', 'timestamp'])",
+
+              "ph":        { ".validate": "newData.isNumber() && newData.val() >= 0.0  && newData.val() <= 14.0"    },
+              "tds":       { ".validate": "newData.isNumber() && newData.val() >= 0    && newData.val() <= 10000"   },
+              "ec":        { ".validate": "newData.isNumber() && newData.val() >= 0.0  && newData.val() <= 20000.0" },
+              "timestamp": { ".validate": "newData.isNumber() && newData.val() > 0"    },
+              "online":    { ".validate": "newData.isBoolean()" },
+              "last_seen": { ".validate": "newData.isNumber()"  }
+            },
+
+            "history": {
+              ".write": "auth != null",
+
+              "$entry": {
+                ".validate": "newData.hasChildren(['ph', 'tds', 'ec', 'timestamp'])",
+                "ph":        { ".validate": "newData.isNumber() && newData.val() >= 0.0  && newData.val() <= 14.0"    },
+                "tds":       { ".validate": "newData.isNumber() && newData.val() >= 0    && newData.val() <= 10000"   },
+                "ec":        { ".validate": "newData.isNumber() && newData.val() >= 0.0  && newData.val() <= 20000.0" },
+                "timestamp": { ".validate": "newData.isNumber() && newData.val() > 0"    }
+              }
+            },
+
+            "settings": {
+              ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+
+              "min_ph":           { ".validate": "newData.isNumber() && newData.val() >= 0.0 && newData.val() <= 14.0" },
+              "max_ph":           { ".validate": "newData.isNumber() && newData.val() >= 0.0 && newData.val() <= 14.0" },
+              "min_tds":          { ".validate": "newData.isNumber() && newData.val() >= 0"  },
+              "max_tds":          { ".validate": "newData.isNumber() && newData.val() >= 0"  },
+              "min_ec":           { ".validate": "newData.isNumber() && newData.val() >= 0.0"},
+              "max_ec":           { ".validate": "newData.isNumber() && newData.val() >= 0.0"},
+              "sync_delay_seconds":{ ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 3600" },
+              "updated_at":       { ".validate": "newData.isNumber()" },
+              "updated_by":       { ".validate": "newData.isString()" }
+            },
+
+            "status": {
+              ".write": "auth != null",
+              "online":    { ".validate": "newData.isBoolean()" },
+              "last_seen": { ".validate": "newData.isNumber()"  }
+            }
+          }
+        }
+      }
+    }
+  }
+}

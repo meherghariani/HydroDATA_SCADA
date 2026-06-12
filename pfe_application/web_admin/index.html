@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYDRO-DATA | Admin Console</title>
+    <meta name="description" content="HYDRO-DATA Administrative Console — manage users, approve access requests, and monitor your company's IoT water stations.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!--  LOGIN SCREEN                                                       -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="loginScreen" class="login-screen">
+    <div class="login-bg-grid"></div>
+
+    <div class="login-panel">
+        <!-- Branding -->
+        <div class="login-brand">
+            <div class="login-logo">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="17" stroke="#00FFB2" stroke-width="2"/>
+                    <path d="M10 22 Q14 12 18 18 Q22 24 26 14" stroke="#00FFB2" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="18" cy="18" r="3" fill="#00FFB2" opacity="0.4"/>
+                </svg>
+            </div>
+            <div>
+                <div class="login-brand-name">HYDRO-DATA</div>
+                <div class="login-brand-sub">ADMINISTRATIVE CONSOLE</div>
+            </div>
+        </div>
+
+        <div class="login-divider"></div>
+
+        <h1 class="login-title">Operator Authentication</h1>
+        <p class="login-desc">Restricted access. Enter your administrative credentials to proceed.</p>
+
+        <form id="loginForm" class="login-form">
+            <div class="field-group">
+                <label for="email" class="field-label">Email Address</label>
+                <div class="field-wrap">
+                    <svg class="field-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M2 4h12v8H2V4zm0 0l6 5 6-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <input type="email" id="email" class="field-input" placeholder="admin@hydrodata.com" required autocomplete="username">
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label for="password" class="field-label">Password</label>
+                <div class="field-wrap">
+                    <svg class="field-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <input type="password" id="password" class="field-input" placeholder="••••••••••" required autocomplete="current-password">
+                </div>
+            </div>
+
+            <button type="submit" id="btnLogin" class="btn-login">
+                <span id="btnLoginText">Sign In</span>
+                <div id="btnLoginSpinner" class="btn-spinner" style="display:none;"></div>
+            </button>
+
+            <div id="loginError" class="login-error" style="display:none;"></div>
+        </form>
+
+        <div class="login-footer">
+            Secure connection · HYDRO-DATA v2.0 · IoT Water Intelligence
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!--  DASHBOARD APP                                                      -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="appShell" class="app-shell" style="display:none;">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+        <!-- Brand -->
+        <div class="sidebar-brand">
+            <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="17" stroke="#00FFB2" stroke-width="2"/>
+                <path d="M10 22 Q14 12 18 18 Q22 24 26 14" stroke="#00FFB2" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <circle cx="18" cy="18" r="3" fill="#00FFB2" opacity="0.4"/>
+            </svg>
+            <div class="sidebar-brand-text">
+                <div class="sidebar-brand-name">HYDRO-DATA</div>
+                <div class="sidebar-brand-sub">Admin Console</div>
+            </div>
+        </div>
+
+        <!-- Company Badge -->
+        <div class="sidebar-company" id="sidebarCompany">
+            <div class="sidebar-company-dot"></div>
+            <div>
+                <div class="sidebar-company-label">Company</div>
+                <div class="sidebar-company-name" id="sidebarCompanyName">—</div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-section">Management</div>
+            <a href="#" class="sidebar-link active" id="navPending" data-tab="pending">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                Pending Requests
+                <span class="nav-badge" id="navPendingCount">0</span>
+            </a>
+            <a href="#" class="sidebar-link" id="navEmployees" data-tab="employees">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M11 7.5a2 2 0 1 0 0-4M15 13c0-2.21-1.79-4-4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                Employees
+                <span class="nav-badge nav-badge-blue" id="navEmployeesCount">0</span>
+            </a>
+        </nav>
+
+        <!-- Admin Info -->
+        <div class="sidebar-admin" id="sidebarAdmin">
+            <div class="sidebar-admin-avatar" id="sidebarAdminAvatar">A</div>
+            <div class="sidebar-admin-info">
+                <div class="sidebar-admin-email" id="sidebarAdminEmail">admin@—</div>
+                <div class="sidebar-admin-role">Administrator</div>
+            </div>
+            <button id="btnLogout" class="sidebar-logout" title="Sign out">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 14H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h3M10 11l3-3-3-3M13 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ── Main Content ─────────────────────────────────────────────── -->
+    <main class="main-content">
+
+        <!-- Top Header -->
+        <header class="main-header">
+            <div class="main-header-left">
+                <div class="status-dot"></div>
+                <span class="status-text">System Connected — Real-time monitoring active</span>
+            </div>
+            <div class="main-header-right">
+                <div class="header-time" id="headerTime">—</div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content">
+
+            <!-- Stats Row -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-blue">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M2 17c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M13 10a3 3 0 1 0 0-6M18 17c0-3-2-5-5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="statTotal">—</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-green">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M6.5 10l2.5 2.5 4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="statApproved">—</div>
+                        <div class="stat-label">Approved Employees</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-amber">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M10 6v4l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="statPending">—</div>
+                        <div class="stat-label">Awaiting Approval</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-purple">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <rect x="3" y="5" width="14" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M3 9h14M7 5V3M13 5V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="statCompany">—</div>
+                        <div class="stat-label">Company</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── TAB: PENDING REQUESTS ──────────────────────────── -->
+            <section class="panel" id="tabPending">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                            <circle cx="9" cy="9" r="7.5" stroke="#FFB300" stroke-width="1.5"/>
+                            <path d="M9 5.5v3.5l2 2" stroke="#FFB300" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        <h2 class="panel-title">Pending Access Requests</h2>
+                        <span class="tag tag-amber" id="pendingCount">0 pending</span>
+                    </div>
+                    <p class="panel-desc">Review and approve or deny new registration requests for your company.</p>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table" id="pendingTable">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email Address</th>
+                                <th>Registered</th>
+                                <th class="th-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingTableBody">
+                        </tbody>
+                    </table>
+                    <div id="pendingEmptyState" class="empty-state" style="display:none;">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                            <circle cx="24" cy="24" r="22" stroke="#2A3648" stroke-width="2"/>
+                            <path d="M16 24l5 5 11-11" stroke="#2A3648" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="empty-title">All clear!</div>
+                        <div class="empty-desc">No pending access requests for your company.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ── TAB: EMPLOYEE MANAGEMENT ───────────────────────── -->
+            <section class="panel" id="tabEmployees" style="display:none;">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                            <circle cx="7" cy="6" r="3" stroke="#3B82F6" stroke-width="1.5"/>
+                            <path d="M1 16c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M13 9a2.5 2.5 0 1 0 0-5M17 16c0-2.76-2-5-4.5-5" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        <h2 class="panel-title">Employee Management</h2>
+                        <span class="tag tag-blue" id="employeeCount">0 employees</span>
+                    </div>
+                    <p class="panel-desc">View and manage all approved employees registered under your company. You can revoke access by deleting an account.</p>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table" id="employeeTable">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Email Address</th>
+                                <th>Role</th>
+                                <th>Member Since</th>
+                                <th class="th-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                        </tbody>
+                    </table>
+                    <div id="employeeEmptyState" class="empty-state" style="display:none;">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                            <circle cx="20" cy="16" r="9" stroke="#2A3648" stroke-width="2"/>
+                            <path d="M4 44c0-8.84 7.16-16 16-16s16 7.16 16 16" stroke="#2A3648" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M34 26l8 8M42 26l-8 8" stroke="#2A3648" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <div class="empty-title">No employees yet</div>
+                        <div class="empty-desc">Approved employees will appear here once requests are accepted.</div>
+                    </div>
+                </div>
+            </section>
+
+        </div><!-- /page-content -->
+    </main>
+</div><!-- /app-shell -->
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!--  DELETE CONFIRMATION MODAL                                          -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="deleteModal" class="modal-overlay" style="display:none;">
+    <div class="modal">
+        <div class="modal-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <circle cx="14" cy="14" r="12" stroke="#FF3366" stroke-width="2"/>
+                <path d="M14 9v5.5M14 17.5v1" stroke="#FF3366" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h3 class="modal-title">Revoke Employee Access</h3>
+        <p class="modal-desc">You are about to permanently delete the account for:</p>
+        <div class="modal-target" id="modalTargetEmail">—</div>
+        <p class="modal-warning">This action cannot be undone. The employee will lose all access to HYDRO-DATA immediately.</p>
+        <div class="modal-actions">
+            <button id="modalCancelBtn" class="btn-modal-cancel">Cancel</button>
+            <button id="modalConfirmBtn" class="btn-modal-delete">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 4h10M5 4V2.5h4V4M5.5 6v5M8.5 6v5M3.5 4l.5 8h6l.5-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Delete Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!--  TOAST NOTIFICATION                                                  -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<div id="toast" class="toast" style="display:none;"></div>
+
+<!-- Firebase SDK -->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
